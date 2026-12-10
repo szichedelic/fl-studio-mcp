@@ -152,6 +152,24 @@ Once configured, Claude can control FL Studio:
 | `pattern_create` | Create a new pattern |
 | `pattern_rename` | Rename a pattern |
 
+### Saved projects
+
+These tools work with FL Studio closed and read from saved files up to 64 MiB. They work with FL Studio 20 and newer projects that use a recognized playlist layout. The comparison was verified with native files from FL Studio 2025.
+
+| Tool | Inputs and results |
+|------|--------------------|
+| `inspect_saved_project` | Give it an absolute `path` to an FLP. It reports channels used in the saved arrangement, sample paths, mixer routes and FX, automation links, and placed-note statistics. |
+| `compare_saved_projects` | Give it absolute `referencePath` and `targetPath` values. It defaults to drums and compares hit counts, velocity ranges, and timing offsets by drum role. |
+| `edit_saved_drum_groove` | Give it `referencePath`, `targetPath`, a fresh sibling `outputPath` and channel-ID `mappings`. Each mapping substitutes the source Sampler's WAV and blends its accents and timing into the target pattern. |
+
+Inspect both files for their Sampler channel IDs. For example, a mapping of `{"source":6,"target":7,"timingAmount":0.8,"velocityAmount":0.75,"maxShiftMs":9,"anchorEveryBeats":4}` borrows reference channel 6 for target channel 7 and holds written four-beat downbeats in place. Timing follows matching sixteenth subdivisions at the target tempo. The millisecond cap uses the saved base tempo. Shared pattern edits affect every use of that pattern. Optional channel labels and playlist lane names keep the edited parts identifiable. Samples are referenced in place, so the source WAVs must stay available.
+
+Set `scope` to `used`, `all`, or `drums` to change the channel selection. Drum roles are inferred from channel and sample names. `channelFilter` matches a substring of a channel name, sample path, or plugin name. `startBeat` and `endBeat` select a zero-based range in quarter-note beats. `includeDetails` returns examples of note placements and automation points.
+
+The reports describe the current saved arrangement. Repeated clips count once per placement, and trimmed clips count the onsets inside the visible window. The counts describe written notes, so they can include muted material. Grid offsets can reflect deliberate syncopation as well as timing feel. Mixer levels and control IDs are returned as stored in the FLP, and sample paths are reported without loading the samples.
+
+Run `npm test` to check saved-project inspection, note placement, and groove editing alongside the rest of the suite.
+
 ## Troubleshooting
 
 ### "FL Bridge" not appearing in Controller type dropdown

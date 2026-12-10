@@ -20,6 +20,7 @@ import { registerSampleTools } from './sample.js';
 import { registerMixerTools } from './mixer.js';
 import { registerPlaylistTools } from './playlist.js';
 import { registerProjectTools } from './project.js';
+import { registerSavedProjectTools } from './saved-project.js';
 
 type ToolGroup = readonly [
   name: string,
@@ -39,6 +40,7 @@ const TOOL_GROUPS: readonly ToolGroup[] = [
   ['mixer', registerMixerTools],
   ['playlist', registerPlaylistTools],
   ['project', registerProjectTools],
+  ['saved-project', registerSavedProjectTools],
 ];
 
 /**

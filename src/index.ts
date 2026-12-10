@@ -30,7 +30,7 @@ const MIDI_PORT_FROM_FL = process.env.FL_PORT_FROM_FL || process.env.FL_MIDI_IN 
 /**
  * Attempt to connect to FL Studio via MIDI
  *
- * Non-fatal if connection fails - tools will error when used
+ * A missing MIDI connection only affects live tools.
  */
 async function connectToFLStudio(): Promise<boolean> {
   try {
@@ -53,14 +53,14 @@ async function connectToFLStudio(): Promise<boolean> {
         '[fl-studio-mcp] Warning: Failed to connect to MIDI ports'
       );
       console.error(
-        '[fl-studio-mcp] Tools will error until FL Studio is connected'
+        '[fl-studio-mcp] Live tools require MIDI. Saved-project tools are available offline.'
       );
       return false;
     }
   } catch (error) {
     console.error(`[fl-studio-mcp] Warning: MIDI connection error: ${error}`);
     console.error(
-      '[fl-studio-mcp] Tools will error until FL Studio is connected'
+      '[fl-studio-mcp] Live tools require MIDI. Saved-project tools are available offline.'
     );
     return false;
   }
