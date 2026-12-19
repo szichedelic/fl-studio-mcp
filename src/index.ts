@@ -9,6 +9,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { ConnectionManager } from './bridge/connection.js';
 import { registerTools } from './tools/index.js';
+import { soxRunner } from './audio/sox-runner.js';
 
 // Create the MCP server
 const server = new McpServer({
@@ -20,14 +21,14 @@ const server = new McpServer({
 const connection = new ConnectionManager();
 
 // MIDI port names (can be overridden via environment variables)
-// Use a SINGLE loopMIDI port for bidirectional communication
+// Keep the two bridge ports distinct by default. Both names are configurable.
 const MIDI_PORT_TO_FL = process.env.FL_PORT_TO_FL || process.env.FL_MIDI_OUT || 'FL Bridge In';
-const MIDI_PORT_FROM_FL = process.env.FL_PORT_FROM_FL || process.env.FL_MIDI_IN || 'FL Bridge In';
+const MIDI_PORT_FROM_FL = process.env.FL_PORT_FROM_FL || process.env.FL_MIDI_IN || 'FL Bridge Out';
 
 /**
  * Attempt to connect to FL Studio via MIDI
  *
- * Non-fatal if connection fails - tools will error when used
+ * A missing MIDI connection only affects live tools.
  */
 async function connectToFLStudio(): Promise<boolean> {
   try {
@@ -75,7 +76,6 @@ async function main() {
 
   // Check SoX availability for sample manipulation tools
   try {
-    const { soxRunner } = await import('./audio/sox-runner.js');
     const version = await soxRunner.verify();
     console.error(`[fl-studio-mcp] SoX available: ${version}`);
   } catch {

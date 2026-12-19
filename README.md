@@ -37,7 +37,7 @@ Control FL Studio using natural language through Claude AI via the Model Context
 ### 1. Install
 
 ```bash
-git clone https://github.com/your-repo/fl-studio-mcp.git
+git clone https://github.com/szichedelic/fl-studio-mcp.git
 cd fl-studio-mcp
 npm install
 npm run build
@@ -317,7 +317,7 @@ Use `wetPreMaster` to combine wet route staging with a neutral master so the sam
 
 For splits, open the staged Session.flp in FL, choose Full song, WAV, Split mixer tracks, appropriate tails, insert effects and delay compensation, and export into an empty directory. The tested CLI emitted a single WAV even with split preferences enabled. Verify every expected output with `verify_render_set`. Compare only equivalent passes and use an actual unprocessed native master for an independent null. Plug-in authorizations, unresolved dependencies and complex routing still need host inspection.
 
-Run `npm test` to build and run the synthetic regression suite, including MCP discovery over stdio. The tests use temporary projects and audio and never launch FL.
+Run `npm test` to build, run the Vitest suite in `tests/`, and exercise the compiled server with Node tests in `test/`. These include saved-project parsing, drum groove edits, render checks and MCP discovery over stdio. The tests use synthetic projects and audio and never launch FL.
 
 ## Troubleshooting
 
