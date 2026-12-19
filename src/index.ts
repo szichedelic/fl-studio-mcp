@@ -14,7 +14,7 @@ import { soxRunner } from './audio/sox-runner.js';
 // Create the MCP server
 const server = new McpServer({
   name: 'fl-studio-mcp',
-  version: '1.0.0',
+  version: '2.2.0',
 });
 
 // Create the connection manager for FL Studio communication

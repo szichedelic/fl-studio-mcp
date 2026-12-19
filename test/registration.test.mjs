@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -52,6 +53,8 @@ test('built stdio entry point works without opening a MIDI port', async (t) => {
   });
   t.after(() => client.close());
   await client.connect(port);
+  const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.equal(client.getServerVersion()?.version, pkg.version);
   const tools = (await client.listTools()).tools;
   assert.equal(tools.length, 78);
   for (const [name, fields] of Object.entries({

@@ -4,17 +4,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-MCP server for natural-language control of FL Studio. TypeScript/Node.js MCP server talks to a Python MIDI Controller Script running inside FL Studio over virtual MIDI (loopMIDI on Windows, IAC on macOS) using base64-encoded JSON in MIDI SysEx messages. SoX CLI is used for sample manipulation. See `.planning/PROJECT.md` for the product vision and shipped milestones (v1.0, v2.0, v2.1 — 51 tools across 12 groups).
+MCP server for natural-language control of FL Studio. TypeScript/Node.js MCP server talks to a Python MIDI Controller Script running inside FL Studio over virtual MIDI (loopMIDI on Windows, IAC on macOS) using base64-encoded JSON in MIDI SysEx messages. SoX CLI is used for sample manipulation. See `.planning/PROJECT.md` for the product vision and shipped milestones through v2.1. The v2.2 server registers 78 tools in 14 groups.
 
 ## Commands
 
 - `npm run build` — TypeScript compile to `dist/`
 - `npm run dev` — Run server directly via `tsx` (no build step)
 - `npm start` — Run the built server (`dist/index.js`)
-- `npm test` — Run the vitest suite once (CI-style)
+- `npm test` — Build, run Vitest and test the compiled MCP server with Node
 - `npm run test:watch` — Watch mode
 - `npm run test:coverage` — One-off run with v8 coverage
-- Tests live in `tests/` and import directly from `src/` via the `.ts` extension. Add new tests as `tests/<thing>.test.ts`. The suite focuses on pure protocol/music code; anything that opens MIDI ports or talks to FL Studio is not covered (and shouldn't be — those need integration tests against a real bridge).
+- Compiled tests and synthetic fixtures live in `test/`. Vitest tests live in `tests/` and import directly from `src/` via the `.ts` extension. Add new tests as `tests/<thing>.test.ts`. The suite focuses on pure protocol/music code; anything that opens MIDI ports or talks to FL Studio is not covered (and shouldn't be — those need integration tests against a real bridge).
 
 The MCP server uses stdio transport; it is launched by the MCP client (e.g. Claude Code via `.mcp.json`), not started manually. To exercise tools, configure `.mcp.json` from `.mcp.json.example` and connect a client.
 
@@ -34,7 +34,7 @@ Three processes, two protocols:
 
 ### Tool registration
 
-All tools register through `src/tools/index.ts` → `registerTools(server, connection)`. Each `src/tools/<group>.ts` exports a `register*Tools()` that calls `server.tool(...)` and uses `ConnectionManager.send()` to round-trip a command to the bridge. Adding a new tool means: (a) new file under `src/tools/`, (b) wire it into `tools/index.ts`, (c) add a matching handler under `fl-bridge/handlers/` and register it in the bridge's command dispatcher.
+All tools register through `src/tools/index.ts` → `registerTools(server, connection)`. Use `TOOL_GROUPS` for registration. Live commands use `ConnectionManager.send()` and Python handlers. Saved-project, audio verification and export tools run locally without MIDI. Set `FL_OFFLINE=1` for stdio checks.
 
 ### Piano roll integration (note generation)
 
@@ -46,7 +46,7 @@ FL Studio's piano roll Python subinterpreter has **no file I/O** — it can only
 
 ### Render workflow
 
-FL Studio has no programmatic render/export API. The render flow is: tool produces a guided set of instructions → user renders manually → `src/audio/render-watcher.ts` (chokidar) detects the new WAV → `render-registry.ts` indexes it → sample tools can then process it via SoX.
+Guided exports use `src/audio/render-watcher.ts` for discovery. Windows stereo jobs can use an idle native FL host on staged copies. Native splits still require a manual pass and verification against the split receipt. See [PRODUCTION.md](PRODUCTION.md) for the print and verification workflow.
 
 ## FL Studio Python constraints (read before touching `fl-bridge/`)
 
