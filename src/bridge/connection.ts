@@ -9,11 +9,11 @@ import { MidiClient } from './midi-client.js';
 import type { ConnectionState, FLResponse, MidiPorts } from './types.js';
 
 export class ConnectionManager {
-  private client: MidiClient;
+  private instance?: MidiClient;
   private state: ConnectionState = 'disconnected';
 
-  constructor() {
-    this.client = new MidiClient();
+  private get client(): MidiClient {
+    return this.instance ??= new MidiClient();
   }
 
   /**
@@ -94,7 +94,7 @@ export class ConnectionManager {
    * Disconnect from FL Studio
    */
   disconnect(): void {
-    this.client.disconnect();
+    this.instance?.disconnect();
     this.state = 'disconnected';
   }
 }

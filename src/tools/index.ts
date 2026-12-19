@@ -20,6 +20,8 @@ import { registerSampleTools } from './sample.js';
 import { registerMixerTools } from './mixer.js';
 import { registerPlaylistTools } from './playlist.js';
 import { registerProjectTools } from './project.js';
+import { registerProductionTools } from './production.js';
+import { registerSavedProjectTools } from './saved-project.js';
 
 /**
  * Register all MCP tools with the server
@@ -43,6 +45,8 @@ export function registerTools(
   registerMixerTools(server, connection);
   registerPlaylistTools(server, connection);
   registerProjectTools(server, connection);
+  registerSavedProjectTools(server);
+  registerProductionTools(server);
 
-  console.error('[fl-studio-mcp] Registered tools: transport, state, patterns, notes, humanize, plugins, serum, render, sample, mixer, playlist, project');
+  console.error('[fl-studio-mcp] Registered tools: transport, state, patterns, notes, humanize, plugins, serum, render, sample, mixer, playlist, project, saved-project, production');
 }

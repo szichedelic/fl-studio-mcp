@@ -5,7 +5,8 @@
  * SysEx messages to communicate with FL Studio.
  */
 
-import midi, { Input, Output } from 'midi';
+import type { Input, Output } from 'midi';
+import { createRequire } from 'node:module';
 import { SysExCodec } from './sysex-codec.js';
 import { debugLog, isDebugEnabled } from './debug-logger.js';
 import type { FLCommand, FLResponse, PendingRequest, MidiPorts } from './types.js';
@@ -22,6 +23,8 @@ export class MidiClient {
   private connected = false;
 
   constructor() {
+    // Delay loading the ABI-specific native addon until the live bridge is requested.
+    const midi = createRequire(import.meta.url)('midi') as typeof import('midi');
     this.input = new midi.Input();
     this.output = new midi.Output();
   }

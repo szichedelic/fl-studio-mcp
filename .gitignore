@@ -46,3 +46,18 @@ fl-bridge/shared/*.json
 # Claude Code project memory (but keep commands for contributors)
 .claude/*
 !.claude/commands/
+
+# Local studio inputs, exports and plug-in state
+*.flp
+*.fst
+*.fxp
+*.fxb
+*.vstpreset
+*.wav
+*.aif
+*.aiff
+*.flac
+*.mp3
+*.mid
+*.midi
+*.zip

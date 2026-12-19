@@ -663,16 +663,16 @@ export function registerMixerTools(
         }
 
         // Store in paramCache - track IS channelIndex for mixer slots
-        const response = result as { success: boolean; pluginName?: string; params?: Array<{ index: number; name: string; value: number }> };
-        if (response.pluginName && response.params) {
-          paramCache.store(track, slot, response.pluginName, response.params);
+        const response = result as { success: boolean; pluginName?: string; parameters?: Array<{ index: number; name: string; value: number }> };
+        if (response.pluginName && response.parameters) {
+          paramCache.store(track, slot, response.pluginName, response.parameters);
         }
 
         return {
           content: [{ type: 'text', text: JSON.stringify({
             success: true,
             pluginName: response.pluginName,
-            paramCount: response.params?.length ?? 0,
+            paramCount: response.parameters?.length ?? 0,
             track,
             slot,
           }, null, 2) }],

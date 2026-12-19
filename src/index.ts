@@ -20,11 +20,9 @@ const server = new McpServer({
 const connection = new ConnectionManager();
 
 // MIDI port names (can be overridden via environment variables)
-// These are loopMIDI port names - named from FL Studio's perspective:
-//   "FL Bridge In"  = commands flow IN to FL Studio (MCP sends here)
-//   "FL Bridge Out" = responses flow OUT from FL Studio (MCP receives here)
+// Use a SINGLE loopMIDI port for bidirectional communication
 const MIDI_PORT_TO_FL = process.env.FL_PORT_TO_FL || process.env.FL_MIDI_OUT || 'FL Bridge In';
-const MIDI_PORT_FROM_FL = process.env.FL_PORT_FROM_FL || process.env.FL_MIDI_IN || 'FL Bridge Out';
+const MIDI_PORT_FROM_FL = process.env.FL_PORT_FROM_FL || process.env.FL_MIDI_IN || 'FL Bridge In';
 
 /**
  * Attempt to connect to FL Studio via MIDI
@@ -45,21 +43,21 @@ async function connectToFLStudio(): Promise<boolean> {
     const success = await connection.connect(MIDI_PORT_FROM_FL, MIDI_PORT_TO_FL);
 
     if (success) {
-      console.error('[fl-studio-mcp] Connected to FL Studio via MIDI');
+      console.error('[fl-studio-mcp] MIDI ports open');
       return true;
     } else {
       console.error(
         '[fl-studio-mcp] Warning: Failed to connect to MIDI ports'
       );
       console.error(
-        '[fl-studio-mcp] Tools will error until FL Studio is connected'
+        '[fl-studio-mcp] Live tools require MIDI. Saved-project tools are available offline.'
       );
       return false;
     }
   } catch (error) {
     console.error(`[fl-studio-mcp] Warning: MIDI connection error: ${error}`);
     console.error(
-      '[fl-studio-mcp] Tools will error until FL Studio is connected'
+      '[fl-studio-mcp] Live tools require MIDI. Saved-project tools are available offline.'
     );
     return false;
   }
@@ -73,7 +71,7 @@ async function main() {
   registerTools(server, connection);
 
   // Attempt MIDI connection (non-fatal if it fails)
-  await connectToFLStudio();
+  if (process.env.FL_OFFLINE !== '1') await connectToFLStudio();
 
   // Check SoX availability for sample manipulation tools
   try {

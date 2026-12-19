@@ -18,6 +18,7 @@ import { z } from 'zod';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 import { mkdir } from 'node:fs/promises';
+import { verification, verifyRenderSet } from '../audio/verify.js';
 import { renderWatcher } from '../audio/render-watcher.js';
 import { renderRegistry } from '../audio/render-registry.js';
 
@@ -54,6 +55,17 @@ export function registerRenderTools(
   server: McpServer,
   connection: ConnectionManager,
 ): void {
+  server.tool('verify_render_set',
+    'Read-only verification of an explicit WAV pass against a saved FLP. Bind channel or insert IDs. Use analysis for pinned stereo comparisons, expected cues for pitched repeats, or focusProof for staged solos. Null only against a same-pass tracking or pre-master print.',
+    verification, async input => {
+      try {
+        const data = await verifyRenderSet(input);
+        return { content: [{ type: 'text' as const, text: JSON.stringify(data) }], structuredContent: data };
+      } catch (error) {
+        return { isError: true, content: [{ type: 'text' as const, text: String(error) }] };
+      }
+    });
+
   // ── render_pattern ──────────────────────────────────────────────────
 
   const renderPatternSchema = {

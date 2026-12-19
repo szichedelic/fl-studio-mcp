@@ -88,8 +88,12 @@ def handle_plugin_discover(params: Dict[str, Any]) -> Dict[str, Any]:
         plugin_name = plugins.getPluginName(index, slot_index)
         param_count = plugins.getParamCount(index, slot_index)
 
+        # FL Studio returns 0 for mixer effect slots even when params exist
+        # Fall back to scanning 4240 slots (standard VST range) if count is 0
+        scan_count = param_count if param_count > 0 else 4240
+
         discovered = []
-        for i in range(param_count):
+        for i in range(scan_count):
             name = plugins.getParamName(i, index, slot_index)
             if name and name.strip():
                 discovered.append({
